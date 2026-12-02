@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Masuk - FitZone Medan</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+tailwind.config = { theme: { extend: { colors: { biru: '#2563eb', 'biru tua': '#1d4ed8', Abu: '#6b7280' }, fontFamily: { sans: ['Inter', 'Arial', 'sans-serif'] } } } };
+</script>
+<script>
+(function () {
+  let tersimpan = localStorage.getItem('tema');
+  if (tersimpan === 'gelap') {
+    document.documentElement.classList.add('mode-gelap');
+  } else if (tersimpan === 'terang') {
+    document.documentElement.classList.remove('mode-gelap');
+  } else if (window.matchMedia('(prefers-color-scheme: dark)').matches) {
+    document.documentElement.classList.add('mode-gelap');
+  }
+})();
+</script>
+
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+
+<main class="bg-white pt-12 pb-16 min-h-screen">
+  <div class="max-w-md mx-auto px-4">
+    <div class="border border-gray-200 rounded-lg p-6 bg-white shadow-sm">
+      <h1 class="text-2xl font-bold text-gray-900">Masuk Akun</h1>
+      <p class="text-sm text-gray-600 mt-2">Gunakan email dan password yang dibuat saat mendaftar.</p>
+      <form id="formMasuk" novalidate class="mt-6">
+        <div class="baris-input" id="barisEmailMasuk">
+          <label class="label-form" for="emailMasuk">Email</label>
+          <input type="email" class="input-form" id="emailMasuk" placeholder="nama@email.com">
+          <p class="pesan-error">Format email belum benar.</p>
+        </div>
+        <div class="baris-input mt-4" id="barisPasswordMasuk">
+          <label class="label-form" for="passwordMasuk">Password</label>
+          <input type="password" class="input-form" id="passwordMasuk" placeholder="Password akun">
+          <p class="pesan-error">Password minimal 6 karakter.</p>
+        </div>
+        <button type="submit" class="tombol tombol-utama w-full mt-6">Masuk</button>
+      </form>
+      <p class="text-center text-sm text-gray-600 mt-5">Belum punya akun? <a href="daftar.html" class="text-biru font-semibold">Daftar di sini</a></p>
+    </div>
+  </div>
+</main>
+<footer class="bg-gray-900 text-gray-400 py-8">
+  <div class="max-w-6xl mx-auto px-4 text-center">
+    <p class="text-sm font-bold text-white">FitZone Medan</p>
+    <p class="text-xs mt-2">&copy; <span id="tahun"></span> FitZone Medan. All rights reserved.</p>
+  </div>
+</footer>
+<button type="button" id="tombolAtas" class="fixed bottom-5 right-5 w-11 h-11 bg-biru text-white rounded-lg shadow-lg opacity-0 pointer-events-none transition-opacity z-40" aria-label="Kembali ke atas">
+  <svg class="w-5 h-5 mx-auto" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+</button>
+<div id="notifikasi" class="notifikasi"></div>
+<script src="js/database-config.js"></script>
+<script src="js/database.js"></script>
+<script src="js/script.js"></script>
+<script>
+(function(){
+  window.db.pengguna().then(function(u){ if(u) window.db.currentProfile().then(function(p){location.href=p&&p.role==='admin'?'admin.html':'index.html';}); });
+  let form = document.getElementById('formMasuk');
+  form.addEventListener('submit', function (acara) {
+    acara.preventDefault();
+    let email = document.getElementById('emailMasuk').value.trim();
+    let password = document.getElementById('passwordMasuk').value.trim();
+    let benar = true;
+    if (!/^[^\s@]+@[^\s@]+\.[a-zA-Z]{2,}$/.test(email)) {
+      document.getElementById('barisEmailMasuk').classList.add('error');
+      benar = false;
+    } else {
+      document.getElementById('barisEmailMasuk').classList.remove('error');
+    }
+    if (password.length < 6) {
+      document.getElementById('barisPasswordMasuk').classList.add('error');
+      benar = false;
+    } else {
+      document.getElementById('barisPasswordMasuk').classList.remove('error');
+    }
+    if (!benar) return;
+    let tombol = form.querySelector('button[type="submit"]');
+    tombol.disabled = true;
+    window.db.masuk(email, password).then(function () {
+      window.db.currentProfile().then(function(p){ window.location.href = p && p.role === 'admin' ? 'admin.html' : 'index.html'; });
+    }).catch(function (err) {
+      tampilNotifikasi(err.message || 'Gagal masuk');
+      tombol.disabled = false;
+    });
+  });
+})();
+</script>
+</body>
+</html>
